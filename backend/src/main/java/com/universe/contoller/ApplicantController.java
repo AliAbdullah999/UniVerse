@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.universe.dto.applicant.AddApplicantDTO;
 import com.universe.dto.applicant.UpdateApplicantDTO;
 
+import com.universe.mapper.ApplicantMapper;
 import com.universe.model.Applicant;
 import com.universe.model.Log;
 import com.universe.service.ApplicantRepository;
@@ -27,22 +28,21 @@ public class ApplicantController {
     @Autowired
     private LogRepository logRepository;
 
-//    @Autowired
-//    private ApplicantMapper applicantMapper;
+    @Autowired
+    private ApplicantMapper applicantMapper;
 
     @PostMapping(path = "/applicants")
-    public ResponseEntity<Applicant> addApplicant(@RequestBody  AddApplicantDTO dto) {
+    public ResponseEntity<Applicant> addApplicant(@RequestBody AddApplicantDTO dto) {
         Optional<Applicant> optionalApplicant = applicantRepository.findByEmail(dto.getEmail());
-        if (optionalApplicant.isPresent()) return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        if (optionalApplicant.isPresent()) return ResponseEntity.status(HttpStatus.CONFLICT).build(); // 409 Conflict
 
-        Applicant applicant = new Applicant();
-        applicant.setEmail(dto.getEmail());
-        applicant.setPassword(dto.getPassword());
-        applicant.setFirstName(dto.getFirstName());
-        applicant.setLastName(dto.getLastName());
+        Applicant applicant = applicantMapper.toEntity(dto);
+
         Applicant saved = applicantRepository.save(applicant);
-        return new ResponseEntity<>(saved, HttpStatus.CREATED);
+
+        return new ResponseEntity<>(saved, HttpStatus.CREATED); // 201 Created
     }
+
 
     @PutMapping(path = "/applicants/{email}")
     public ResponseEntity<Applicant> updateApplicant(@RequestBody UpdateApplicantDTO dto, @PathVariable("email") String email) throws JsonProcessingException {
@@ -52,34 +52,7 @@ public class ApplicantController {
 
         Applicant applicant = optionalApplicant.get();
 
-        // Map fields from DTO to the entity
-        applicant.setDateApplied(dto.getDateApplied());
-        applicant.setBirth(dto.getBirth());
-        applicant.setGender(dto.getGender());
-        applicant.setNationality(dto.getNationality());
-        applicant.setDegree(dto.getDegree());
-        applicant.setApplyFor(dto.getApplyFor());
-        applicant.setJob(dto.getJob());
-        applicant.setAboutApplicant(dto.getAboutApplicant());
-        applicant.setAddress(dto.getAddress());
-        applicant.setCity(dto.getCity());
-        applicant.setMobile(dto.getMobile());
-        applicant.setPhone(dto.getPhone());
-        applicant.setHasMedicalCondition(dto.isHasMedicalCondition());
-        applicant.setMedicalConditions(dto.getMedicalConditions());
-        applicant.setHearAboutUsWays(applicant.getHearAboutUsWays());
-        //Pass And Visa
-        applicant.setPassCountry(dto.getPassCountry());
-        applicant.setPassNumber(dto.getPassNumber());
-        applicant.setPassExpiry(dto.getPassExpiry());
-        applicant.setHasVisa(dto.isHasVisa());
-        applicant.setVisaType(dto.getVisaType());
-        applicant.setVisaNumber(dto.getVisaNumber());
-        applicant.setVisaExpiry(dto.getVisaExpiry());
-        //Course Selection
-        applicant.setWishListStr(dto.processWishList(applicant.getWishList()));
-        applicant.setWishList(dto.getWishList());
-//        applicantMapper.updateApplicantFromDto(dto, applicant);
+        applicantMapper.updateApplicantFromDto(dto, applicant);
 
         applicantRepository.save(applicant);
         return ResponseEntity.noContent().build();
@@ -120,4 +93,3 @@ public class ApplicantController {
         return applicantRepository.findById(id).orElse(null);
     }
 }
-

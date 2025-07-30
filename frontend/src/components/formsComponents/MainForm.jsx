@@ -24,7 +24,7 @@ function MainForm(props) {
         bachelorDoc: undefined,
         MasterDoc: undefined,
         applyFor: degreesToApp[0],
-        gender: 'male',
+        gender: 'Male',
         job: jobs[1],
         aboutApplicant: 'epsom lorem',
         //Contact Details

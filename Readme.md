@@ -6,8 +6,7 @@ A comprehensive web-based university management system built to handle the compl
 
 ## 🚀 Overview
 
-**UniVerse** is a full-stack platform designed as a graduation project to streamline and digitize key university operations. The system provides a centralized solution for managing student applications, academic records, course assignments, and administrative tasks, ensuring transparency, accuracy, and efficiency across all university departments.
-
+**UniVerse** is a full-stack platform developed as a graduation project to streamline and digitize key university operations. The system provides a centralized solution for managing student applications, academic records, course assignments, and core administrative tasks—ensuring transparency, accuracy, and operational efficiency within the academic workflow.
 ## 📸 Screenshots
 
 ### Authentication & User Management
@@ -477,7 +476,7 @@ This project is licensed under the MIT License.
 
 - **Developer**: Ali Abdoullah
 - **Project Type**: Graduation Project
-- **Institution**: Shahid Beheshty University
+- **Institution**: Shahid Beheshty University / Tehran - Iran
 - **Year**: 2022
 
 ---
@@ -485,8 +484,8 @@ This project is licensed under the MIT License.
 ## 📞 Support
 
 For support and questions:
-- **Email**: a.abdoullah.99@gmail.com
-- **Issues**: [GitHub Issues](https://github.com/yourusername/universe/issues)
+- **Email**: alimhdabdullah99@gmail.com
+- **Issues**: [GitHub Issues](https://github.com/AliAbdullah999/universe/issues)
 
 ---
 
