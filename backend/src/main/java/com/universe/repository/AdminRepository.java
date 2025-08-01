@@ -1,4 +1,4 @@
-package com.universe.service;
+package com.universe.repository;
 
 import com.universe.model.Admin;
 import org.springframework.data.repository.CrudRepository;

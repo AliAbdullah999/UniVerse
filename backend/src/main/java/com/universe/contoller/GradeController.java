@@ -1,14 +1,14 @@
 package com.universe.contoller;
 
-import com.universe.dto.GradeDto;
+import com.universe.dto.grade.GradeDto;
 import com.universe.model.Course;
 import com.universe.model.Grade;
 import com.universe.model.Semester;
 import com.universe.model.Student;
-import com.universe.service.CourseRepository;
-import com.universe.service.GradeRepository;
-import com.universe.service.SemesterRepository;
-import com.universe.service.StudentRepository;
+import com.universe.repository.CourseRepository;
+import com.universe.repository.GradeRepository;
+import com.universe.repository.SemesterRepository;
+import com.universe.repository.StudentRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;

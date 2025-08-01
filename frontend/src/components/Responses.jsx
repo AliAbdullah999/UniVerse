@@ -13,8 +13,9 @@ const Responses = () => {
 
     const fetchResponses = async () => {
         try {
-            const response = await ResponseDataService.retrieveAllResponses();
-            setResponses(response.data);
+            const allResponses = await ResponseDataService.retrieveAllResponses();
+            setResponses(allResponses.data);
+            console.log("All responses",allResponses.data);
         } catch (error) {
             console.error("Error fetching responses", error);
         }

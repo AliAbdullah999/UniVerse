@@ -1,4 +1,4 @@
-package com.universe.dto;
+package com.universe.dto.grade;
 
 import java.util.Map;
 

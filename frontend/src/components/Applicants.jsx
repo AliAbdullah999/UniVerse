@@ -35,21 +35,24 @@ const Applicants = () => {
         navigator(`/applicants/${id}`)
     }
 
-    const replyClicked = (applicantEmail, applicantId) => {
-        console.log("Reply Clicked")
-        ResponseDataService.retrieveResponse(applicantEmail)
-        .then(
-            (res) => {
-                console.log("Response From Back Is", res)
-                if (res.data) {
-                    navigator(`/response/${applicantEmail}/${res.data.id}/${applicantId}`)
-                }
-                else {
-                    navigator(`/response/${applicantEmail}/new/${applicantId}`)
-                }
-            }
-        )
+    const replyClicked = async (applicantEmail, applicantId) => {
+    console.log("Reply Clicked");
+    console.log(`Retrieving former Response if exists for applicant with Email: ${applicantEmail} and ID: ${applicantId}`);
+
+    try {
+        const res = await ResponseDataService.retrieveResponse(applicantEmail);
+        navigator(`/response/${applicantEmail}/${res.data.id}/${applicantId}`);
+    } catch (err) {
+        if (err.response?.status === 404) {
+            // No former response exists — create a new one
+            navigator(`/response/${applicantEmail}/new/${applicantId}`);
+        } else {
+            // Unexpected error
+            console.error("Error retrieving response:", err);
+            alert("Something went wrong while checking for a previous response.");
+        }
     }
+};
 
     return (
         <div>

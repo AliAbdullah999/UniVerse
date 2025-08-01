@@ -6,24 +6,19 @@ import com.universe.dto.applicant.UpdateApplicantDTO;
 
 import com.universe.mapper.ApplicantMapper;
 import com.universe.model.Applicant;
-import com.universe.model.Log;
-import com.universe.service.ApplicantRepository;
-import com.universe.service.LogRepository;
+import com.universe.repository.LogRepository;
+import com.universe.service.applicant.ApplicantService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletRequest;
-import java.util.List;
-import java.util.Optional;
 
 @RestController
-@CrossOrigin(origins="http://localhost:4200")
+@CrossOrigin(origins = "http://localhost:4200")
 public class ApplicantController {
 
-    @Autowired
-    private ApplicantRepository applicantRepository;
 
     @Autowired
     private LogRepository logRepository;
@@ -31,50 +26,38 @@ public class ApplicantController {
     @Autowired
     private ApplicantMapper applicantMapper;
 
-    @PostMapping(path = "/applicants")
-    public ResponseEntity<Applicant> addApplicant(@RequestBody AddApplicantDTO dto) {
-        Optional<Applicant> optionalApplicant = applicantRepository.findByEmail(dto.getEmail());
-        if (optionalApplicant.isPresent()) return ResponseEntity.status(HttpStatus.CONFLICT).build(); // 409 Conflict
+    @Autowired
+    private ApplicantService applicantService;
 
-        Applicant applicant = applicantMapper.toEntity(dto);
-
-        Applicant saved = applicantRepository.save(applicant);
-
-        return new ResponseEntity<>(saved, HttpStatus.CREATED); // 201 Created
+    @PostMapping("/applicants")
+    public ResponseEntity<Applicant> add(@RequestBody AddApplicantDTO dto) {
+        return applicantService.addApplicant(dto)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.badRequest().build());
     }
 
 
     @PutMapping(path = "/applicants/{email}")
     public ResponseEntity<Applicant> updateApplicant(@RequestBody UpdateApplicantDTO dto, @PathVariable("email") String email) throws JsonProcessingException {
-
-        Optional<Applicant> optionalApplicant = applicantRepository.findByEmail(email);
-        if (optionalApplicant.isEmpty()) return ResponseEntity.notFound().build();
-
-        Applicant applicant = optionalApplicant.get();
-
-        applicantMapper.updateApplicantFromDto(dto, applicant);
-
-        applicantRepository.save(applicant);
-        return ResponseEntity.noContent().build();
+        return applicantService.updateApplicant(email, dto)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @DeleteMapping(path = "/applicants/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public void deleteApplicant(@PathVariable("id") Long id) {
-        List<Log> logs = logRepository.findByApplicantId(id);
-        logs.forEach(log -> log.setApplicant(null));
-        logRepository.saveAll(logs);
-        applicantRepository.deleteById(id);
+    public ResponseEntity<Void> deleteApplicant(@PathVariable("id") Long id) {
+        boolean deleted = applicantService.deleteApplicant(id);
+        return deleted ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
     }
 
     @GetMapping(path = "/applicants")
     public Iterable<Applicant> getApplicants() {
-
-        return applicantRepository.findAll();
+        return applicantService.getApplicants();
     }
 
     @GetMapping(path = "/applicants/{id}")
-    public Applicant getApplicant(@PathVariable("id") Long id, HttpServletRequest request) {
+    public ResponseEntity<Applicant> getApplicant(@PathVariable("id") Long id, HttpServletRequest request) {
 
         System.out.println("----- Incoming Request Info -----");
         System.out.println("Method: " + request.getMethod());                          // GET
@@ -90,6 +73,8 @@ public class ApplicantController {
         System.out.println("PathVariable id: " + id);
         System.out.println("----------------------------------");
 
-        return applicantRepository.findById(id).orElse(null);
+        return applicantService.getApplicantById(id)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 }

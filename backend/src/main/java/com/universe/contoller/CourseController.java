@@ -1,7 +1,7 @@
 package com.universe.contoller;
 
 import com.universe.model.Course;
-import com.universe.service.CourseRepository;
+import com.universe.repository.CourseRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

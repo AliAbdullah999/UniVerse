@@ -1,4 +1,4 @@
-package com.universe.dto;
+package com.universe.dto.student;
 
 public class AddStudentDTO {
     private long applicantId;

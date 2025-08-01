@@ -1,10 +1,10 @@
 package com.universe.contoller;
 
-import com.universe.dto.AddStudentDTO;
+import com.universe.dto.student.AddStudentDTO;
 import com.universe.model.Applicant;
 import com.universe.model.Student;
-import com.universe.service.ApplicantRepository;
-import com.universe.service.StudentRepository;
+import com.universe.repository.ApplicantRepository;
+import com.universe.repository.StudentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
