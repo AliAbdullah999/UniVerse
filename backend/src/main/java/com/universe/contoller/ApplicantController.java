@@ -3,10 +3,8 @@ package com.universe.contoller;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.universe.dto.applicant.AddApplicantDTO;
 import com.universe.dto.applicant.UpdateApplicantDTO;
-
 import com.universe.mapper.ApplicantMapper;
 import com.universe.model.Applicant;
-import com.universe.repository.LogRepository;
 import com.universe.service.applicant.ApplicantService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -18,10 +16,6 @@ import javax.servlet.http.HttpServletRequest;
 @RestController
 @CrossOrigin(origins = "http://localhost:4200")
 public class ApplicantController {
-
-
-    @Autowired
-    private LogRepository logRepository;
 
     @Autowired
     private ApplicantMapper applicantMapper;

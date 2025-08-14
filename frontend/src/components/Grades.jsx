@@ -32,27 +32,26 @@ const Grades = (props) => {
         } catch (error) {
             console.error("Error fetching grades:", error);
         }
-    }
+    };
 
     useEffect(() => {
         fetchCourses();
-    }, [students])
+    }, [students]);
 
     const addStudent = (values) => {
         console.log("Values from Add Student", values);
-        let tempStudents = students;
-        let inputtedStudent = {
+
+        const inputtedStudent = {
             stId: values.stId,
             grade: values.grade
-        }
-        let obj = students.find(o => o.stId === values.stId);
-        if (obj) {
-            let index = students.indexOf(obj);
-            delete students[index];
-        }
-        tempStudents.push(inputtedStudent);
-        setStudents(tempStudents);
-    }
+        };
+
+        // Remove existing student if present
+        const filteredStudents = students.filter(s => s.stId !== values.stId);
+
+        // Add the new student
+        setStudents([...filteredStudents, inputtedStudent]);
+    };
 
 
     const handleSubmit = async (values) => {
@@ -74,7 +73,7 @@ const Grades = (props) => {
             const actualSemesterId = semesterResponse.data;
             console.log("Actual Semester ID", actualSemesterId);
             setSemesterId(actualSemesterId);
-            
+
             await LogDataService.createLog(createdLog, "add Semester");
             console.log("Log created");
 
@@ -162,7 +161,7 @@ const Grades = (props) => {
                                     })}
                                     onSubmit={handleSubmit}
                                 >
-                                    {({ values }) => (
+                                    {({ values, resetForm }) => (
                                         <Form>
                                             {/* Course and Semester Selection */}
                                             <div className="row g-4 mb-4">
@@ -242,7 +241,10 @@ const Grades = (props) => {
                                                             <button
                                                                 type="button"
                                                                 className="btn btn-outline-primary btn-lg w-100 py-3 fw-bold"
-                                                                onClick={() => addStudent(values)}
+                                                                onClick={() => {
+                                                                    addStudent(values);
+                                                                    resetForm({ values: { ...values, stId: '', grade: '' } }); // reset student inputs
+                                                                }}
                                                             >
                                                                 <i className="fas fa-plus me-2"></i>
                                                                 Add Student to List
