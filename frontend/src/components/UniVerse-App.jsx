@@ -25,6 +25,7 @@ import Course from './Course';
 import Grades from './Grades';
 import Courses from './Courses';
 import Students from './Students';
+import EditCourse from './EditCourse';
 
 const UniVerse = () => {
 
@@ -48,6 +49,7 @@ const UniVerse = () => {
                     {/* <Route path="/formik" element={<Sformik/>}/> */}
                     <Route path="/forms" element={<Forms/>}/>
                     <Route path="/course" element={<Course/>}/>
+                    <Route path="/courses/:id" element={<EditCourse/>}/>
                     <Route path="/courses" element={<Courses/>}/>
                     <Route path="/grades" element={<Grades/>}/>
                     <Route path="/responses" element={<Responses/>}/>

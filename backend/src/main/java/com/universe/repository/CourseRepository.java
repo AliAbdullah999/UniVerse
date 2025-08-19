@@ -1,9 +1,12 @@
 package com.universe.repository;
 
 import com.universe.model.Course;
-import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface CourseRepository extends CrudRepository<Course, Long> {
+import java.util.Optional;
 
-    Course findByCourseName(String courseName);
+public interface CourseRepository extends JpaRepository<Course, Long> {
+
+    Optional<Course> findByCourseName(String courseName);
+
 }

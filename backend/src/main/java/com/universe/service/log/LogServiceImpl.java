@@ -7,11 +7,8 @@ import com.universe.repository.LogRepository;
 import com.universe.service.applicant.ApplicantService;
 import com.universe.service.response.ResponseService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,21 +23,24 @@ public class LogServiceImpl implements LogService {
 
     @Override
     public Optional<Log> addLog(Log log, String type) {
+        Log logEntity;
+        if (    type.equals("add Course") ||
+                type.equals("add Grades") ||
+                type.equals("update Course") ||
+                type.equals("add Semester")) {
+            logEntity = new Log(log.getLogType(), log.getDateCreated());
+            return Optional.of(logRepository.save(logEntity));
+        }
+
         Optional<Applicant> optionalApplicant = applicantService.getApplicantByEmail(log.getApplicant().getEmail());
         if (optionalApplicant.isEmpty())
             return Optional.empty();
 
         Applicant applicant = optionalApplicant.get();
-        Log logEntity;
 
         if (type.equals("signUp") || type.equals("apply")) {
             logEntity = new Log(log.getLogType(), applicant, log.getDateCreated());
-        }
-        else if (type.equals("add Course") || type.equals("add Grades") ||
-                type.equals("update Course") || type.equals("add Semester")) {
-            logEntity = new Log(log.getLogType(), log.getDateCreated());
-        }
-        else { // Response
+        } else { // Response
             Optional<Response> optionalResponse = responseService.findByApplicant(applicant);
             if (optionalResponse.isEmpty())
                 return Optional.empty();
