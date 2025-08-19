@@ -243,7 +243,7 @@ const Grades = (props) => {
                                                                 className="btn btn-outline-primary btn-lg w-100 py-3 fw-bold"
                                                                 onClick={() => {
                                                                     addStudent(values);
-                                                                    resetForm({ values: { ...values, stId: '', grade: '' } }); // reset student inputs
+                                                                    resetForm({ values: { ...values, stId: '0000', grade: '0' } }); // reset student inputs
                                                                 }}
                                                             >
                                                                 <i className="fas fa-plus me-2"></i>
