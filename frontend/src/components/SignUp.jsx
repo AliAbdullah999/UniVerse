@@ -29,8 +29,15 @@ const SignUp = (outProps) => {
                 dateCreated: new Date(),
             };
 
-            // Step 1: Create applicant
-            await ApplicantDataService.createApplicant(createdApplicant);
+
+            try {
+                // Step 1: Create applicant
+                await ApplicantDataService.createApplicant(createdApplicant);
+            } catch (applicantError) {
+                console.error("Applicant creation failed:", applicantError);
+                alert("Applicant creation failed. Please try again.", applicantError);
+                return;
+            }
 
             // Step 2: Try to create log, but ignore if it fails
             try {
@@ -52,7 +59,7 @@ const SignUp = (outProps) => {
         }
     };
 
-    
+
 
     return (
         <div className="min-vh-100 d-flex align-items-center bg-light">

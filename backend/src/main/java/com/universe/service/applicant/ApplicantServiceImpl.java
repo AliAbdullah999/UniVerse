@@ -2,10 +2,10 @@ package com.universe.service.applicant;
 
 import com.universe.dto.applicant.AddApplicantDTO;
 import com.universe.dto.applicant.UpdateApplicantDTO;
+import com.universe.mapper.ApplicantMapper;
 import com.universe.model.Applicant;
 import com.universe.model.Log;
 import com.universe.repository.ApplicantRepository;
-import com.universe.mapper.ApplicantMapper;
 import com.universe.service.log.LogService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

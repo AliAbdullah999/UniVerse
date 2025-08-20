@@ -1,4 +1,5 @@
 package com.universe.service.applicant;
+
 import com.universe.dto.applicant.AddApplicantDTO;
 import com.universe.dto.applicant.UpdateApplicantDTO;
 import com.universe.model.Applicant;
