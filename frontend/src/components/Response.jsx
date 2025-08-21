@@ -33,7 +33,7 @@ const Response = () => {
         }
 
         let username = AuthenticationService.getLoggedInUserName();
-        ResponseDataService.retrieveResponse(responseId)
+        ResponseDataService.retrieveResponse(applicantEmail)
             .then(response => {
                 setResponse({
                     responseText: response.data.responseText,
