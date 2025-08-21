@@ -1,13 +1,14 @@
 package com.universe.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.universe.converters.ListToStringConverter;
 import lombok.*;
 import org.hibernate.Hibernate;
 
 import javax.persistence.*;
-import java.util.*;
+import java.util.Date;
+import java.util.List;
+import java.util.Objects;
 
 @Getter
 @Setter
@@ -83,50 +84,6 @@ public class Applicant {
         this.firstName = firstName;
         this.lastName = lastName;
     }
-
-//    public void update(Applicant applicant) throws JsonProcessingException {
-//        this.setDateApplied(applicant.getDateApplied());
-//
-//        this.setBirth(applicant.getBirth());
-//        this.setGender(applicant.getGender());
-//        this.setNationality(applicant.getNationality());
-//        this.setDegree(applicant.getDegree());
-//        this.setApplyFor(applicant.getApplyFor());
-//        this.setJob(applicant.getJob());
-//        this.setAboutApplicant(applicant.getAboutApplicant());
-//
-//        this.setAddress(applicant.getAddress());
-//        this.setCity(applicant.getCity());
-//        this.setMobile(applicant.getMobile());
-//        this.setPhone(applicant.getPhone());
-//        this.setHasMedicalCondition(applicant.isHasMedicalCondition());
-//        this.setMedicalConditions(applicant.getMedicalConditions());
-//        this.setHearAboutUsWays(applicant.getHearAboutUsWays());
-//        //Pass And Visa
-//        this.setPassCountry(applicant.getPassCountry());
-//        this.setPassNumber(applicant.getPassNumber());
-//        this.setPassExpiry(applicant.getPassExpiry());
-//        this.setHasVisa(applicant.isHasVisa());
-//        this.setVisaType(applicant.getVisaType());
-//        this.setVisaNumber(applicant.getVisaNumber());
-//        this.setVisaExpiry(applicant.getVisaExpiry());
-//        //Course Selection
-//        this.setWishListStr(processWishList(applicant.getWishList()));
-//
-//    }
-//
-//    public List<String> processWishList(List<Wish> wishList) {
-//        if (wishList == null) return Collections.emptyList();
-//        StringBuilder stringBuilder;
-//        List<String> wishes = new ArrayList<>();
-//        for (Wish wish : wishList) {
-//            stringBuilder = new StringBuilder();
-//            stringBuilder.append(wish.getFaculty()).append(": ");
-//            stringBuilder.append(wish.getDepartment());
-//            wishes.add(stringBuilder.toString());
-//        }
-//        return wishes;
-//    }
 
     public Applicant(String email, String password, String firstName, String lastName, Response response, Date birth, String gender, String nationality, String degree, String applyFor, String job, String aboutApplicant) {
         this(email, password, firstName, lastName);

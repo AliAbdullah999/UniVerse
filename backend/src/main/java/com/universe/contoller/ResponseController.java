@@ -1,5 +1,7 @@
 package com.universe.contoller;
 
+import com.universe.dto.response.GetResponseDTO;
+import com.universe.dto.response.ResponseDTO;
 import com.universe.model.Response;
 import com.universe.service.response.ResponseService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,23 +19,23 @@ public class ResponseController {
     ResponseService responseService;
 
     @PostMapping(path = "/responses/{applicantEmail}")
-    public ResponseEntity<Void> addOrUpdateResponse(@RequestBody Response response, @PathVariable String applicantEmail) {
-        Optional<Response> result = responseService.addResponse(applicantEmail, response);
+    public ResponseEntity<Void> addOrUpdateResponse(@RequestBody ResponseDTO dto, @PathVariable String applicantEmail) {
+        Optional<Response> result = responseService.addResponse(applicantEmail, dto);
         return result.isPresent() ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
     }
 
     @GetMapping(path = "/responses/{email}")
-    public ResponseEntity<Response> getResponseByEmailApplicant(@PathVariable String email) {
-        ResponseEntity<Response> response = responseService.getResponseByApplicantEmail(email)
+    public ResponseEntity<GetResponseDTO> getResponseByEmailApplicant(@PathVariable String email) {
+        ResponseEntity<GetResponseDTO> getResponseDTOResponseEntity = responseService.getResponseByApplicantEmail(email)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
-        System.out.println("Response: " + response.getBody());
-        return response;
+        System.out.println("Response: " + getResponseDTOResponseEntity.getBody());
+        return getResponseDTOResponseEntity;
     }
 
     @PutMapping(path = "/responses/{id}")
-    public ResponseEntity<Void> updateResponse(@RequestBody Response response, @PathVariable Long id) {
-        Optional<Response> updated = responseService.updateResponse(id, response);
+    public ResponseEntity<Void> updateResponse(@RequestBody ResponseDTO dto, @PathVariable Long id) {
+        Optional<Response> updated = responseService.updateResponse(id, dto);
         return updated.isPresent() ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
     }
 
