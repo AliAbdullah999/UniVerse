@@ -1,9 +1,12 @@
 package com.universe.contoller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.universe.dto.response.GetResponseDTO;
 import com.universe.dto.response.ResponseDTO;
 import com.universe.model.Response;
 import com.universe.service.response.ResponseService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -11,12 +14,15 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Optional;
 
+@Slf4j
 @RestController
 @CrossOrigin(origins = "http://localhost:4200")
 public class ResponseController {
 
     @Autowired
     ResponseService responseService;
+
+    private static final Logger logger = LoggerFactory.getLogger(ResponseController.class);
 
     @PostMapping(path = "/responses/{applicantEmail}")
     public ResponseEntity<Void> addOrUpdateResponse(@RequestBody ResponseDTO dto, @PathVariable String applicantEmail) {
@@ -26,10 +32,18 @@ public class ResponseController {
 
     @GetMapping(path = "/responses/{email}")
     public ResponseEntity<GetResponseDTO> getResponseByEmailApplicant(@PathVariable String email) {
+        logger.info("Fetching response for applicant email: {}", email);
+
         ResponseEntity<GetResponseDTO> getResponseDTOResponseEntity = responseService.getResponseByApplicantEmail(email)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
-        System.out.println("Response: " + getResponseDTOResponseEntity.getBody());
+
+        if (getResponseDTOResponseEntity.hasBody()) {
+            logger.info("Found response: {}", getResponseDTOResponseEntity.getBody());
+        } else {
+            logger.warn("No response found for applicant with email: {}", email);
+        }
+
         return getResponseDTOResponseEntity;
     }
 

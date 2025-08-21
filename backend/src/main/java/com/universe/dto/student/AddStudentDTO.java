@@ -1,24 +1,13 @@
 package com.universe.dto.student;
 
+import lombok.Data;
+
+import javax.validation.constraints.NotBlank;
+
+@Data
 public class AddStudentDTO {
+
     private long applicantId;
+    @NotBlank
     private String stId;
-
-
-
-    public long getApplicantId() {
-        return applicantId;
-    }
-
-    public void setApplicantId(long applicantId) {
-        this.applicantId = applicantId;
-    }
-
-    public String getStId() {
-        return stId;
-    }
-
-    public void setStId(String stId) {
-        this.stId = stId;
-    }
 }

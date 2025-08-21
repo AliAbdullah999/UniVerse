@@ -1,7 +1,10 @@
 package com.universe.repository;
 
 import com.universe.model.Student;
-import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface StudentRepository extends CrudRepository<Student, String> {
+import java.util.Optional;
+
+public interface StudentRepository extends JpaRepository<Student, String> {
+    Optional<Student> findByApplicantId(Long id);
 }

@@ -71,6 +71,7 @@ public class ResponseServiceImpl implements ResponseService {
 
     @Override
     public Optional<GetResponseDTO> getResponseByApplicantEmail(String email) {
+
         Optional<Applicant> optionalApplicant = applicantRepository.findByEmail(email);
         if (optionalApplicant.isEmpty())
             return Optional.empty();
