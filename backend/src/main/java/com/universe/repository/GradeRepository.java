@@ -1,7 +1,7 @@
 package com.universe.repository;
 
 import com.universe.model.Grade;
-import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface GradeRepository extends CrudRepository<Grade, Long> {
+public interface GradeRepository extends JpaRepository<Grade, Long> {
 }
