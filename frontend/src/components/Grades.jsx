@@ -23,13 +23,14 @@ const Grades = (props) => {
     const [students, setStudents] = useState([]);
 
     const [courses, setCourses] = useState([]);
-    const navigator = useNavigate();
 
     const [submissionResult, setSubmissionResult] = useState({
         status: '',
         gradeViewDTOS: [],
         notFoundStudentIds: []
     });
+
+    const [shouldNavigate, setShouldNavigate] = useState(false);
 
     const fetchCourses = async () => {
         try {
@@ -43,6 +44,13 @@ const Grades = (props) => {
     useEffect(() => {
         fetchCourses();
     }, [students]);
+
+    useEffect(() => {
+        if (shouldNavigate) {
+            navigate('/courses', { replace: true });
+            setShouldNavigate(false); // reset flag
+        }
+    }, [shouldNavigate, navigate]);
 
     const addStudent = (values) => {
         console.log("Values from Add Student", values);
@@ -106,34 +114,57 @@ const Grades = (props) => {
         }
     }
 
+    // Update the modal close handlers
+    const handleCloseModal = () => {
+        setSubmissionResult({
+            status: '',
+            gradeViewDTOS: [],
+            notFoundStudentIds: []
+        });
+        setStudents([]); // Clear the students list
+    };
+
+    const handleGoToCourses = () => {
+        setSubmissionResult({
+            status: '',
+            gradeViewDTOS: [],
+            notFoundStudentIds: []
+        });
+        setStudents([]);
+        setShouldNavigate(true); // trigger navigation after modal closes
+    };
+
     return (
-        <div className="min-vh-100 bg-light py-4">
-            {/* ---------- PAGE HEADER ---------- */}
-            <div className="container mb-4">
-                <div className="row">
+        <div className="min-vh-100 bg-light">
+            {/* Main Container with Max Width and Padding */}
+            <div className="container-fluid px-4 py-5" style={{ maxWidth: '1400px' }}>
+                {/* Header Section */}
+                <div className="row mb-5">
                     <div className="col-12">
-                        <div className="card border-0 shadow-lg">
-                            <div className="card-body p-4 bg-success text-white rounded">
-                                <div className="d-flex align-items-center">
-                                    <div className="bg-white text-success rounded-circle d-flex align-items-center justify-content-center me-3"
-                                        style={{ width: '60px', height: '60px' }}>
-                                        <i className="fas fa-chart-line fa-2x"></i>
+                        <div className="card border-0 shadow-lg overflow-hidden">
+                            <div className="card-body p-0">
+                                <div className="row g-0">
+                                    <div className="col-md-8 p-4 p-lg-5 bg-success text-white">
+                                        <h1 className="display-5 fw-bold mb-3">Grade Management</h1>
+                                        <p className="lead mb-0">Record and manage student grades efficiently</p>
                                     </div>
-                                    <div>
-                                        <h1 className="mb-1 fw-bold">Add Student Grades</h1>
-                                        <p className="mb-0 fs-5">Record grades for students in a specific course and semester</p>
+                                    <div className="col-md-4 d-flex align-items-center justify-content-center bg-success-subtle p-4">
+                                        <div className="text-center">
+                                            <i className="fas fa-chart-line fa-4x text-success mb-3"></i>
+                                            <h5 className="text-success mb-0">Grade Entry System</h5>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <div className="container">
-                <div className="row justify-content-center">
-                    <div className="col-lg-10">
-                        <div className="card shadow-lg border-0">
+                {/* Main Content Grid */}
+                <div className="row g-4">
+                    {/* Form Section - Left Column */}
+                    <div className="col-lg-8">
+                        <div className="card shadow-lg border-0 h-100">
                             <div className="card-header bg-white border-bottom py-3">
                                 <h4 className="mb-0 text-center text-dark fw-bold">
                                     <i className="fas fa-graduation-cap text-success me-2"></i>
@@ -326,7 +357,7 @@ const Grades = (props) => {
                                                 </button>
                                                 <button
                                                     type="button"
-                                                    onClick={() => navigate('/courses')}
+                                                    onClick={() => navigate('/courses', { replace: true })}
                                                     className="btn btn-outline-secondary btn-lg py-2"
                                                 >
                                                     <i className="fas fa-arrow-left me-2"></i>
@@ -339,99 +370,182 @@ const Grades = (props) => {
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
 
-            {submissionResult && (
-                <div className="card border-info border-2 mb-4">
-                    <div className={`card-header ${
-                        submissionResult?.status === 'success' ? 'bg-success' : 
-                        submissionResult?.status === 'partial success' ? 'bg-warning' : 
-                        'bg-danger'
-                    } text-white py-3`}>
-                        <h5 className="mb-0 fw-bold">
-                            <i className={`fas ${
-                                submissionResult?.status === 'success' ? 'fa-check-circle' : 
-                                submissionResult?.status === 'partial success' ? 'fa-exclamation-triangle' : 
-                                'fa-times-circle'
-                            } me-2`}></i>
-                            Submission Result: {submissionResult?.status?.toUpperCase()}
-                        </h5>
-                    </div>
-                    <div className="card-body p-4">
-                        {submissionResult?.gradeViewDTOS?.length > 0 && (
-                            <>
-                                <h6 className="fw-bold text-success mb-3">
-                                    <i className="fas fa-check me-2"></i>
-                                    Successfully Added Grades:
-                                </h6>
-                                <div className="table-responsive mb-4">
-                                    <table className="table table-hover">
-                                        <thead className="table-light">
-                                            <tr>
-                                                <th>Student ID</th>
-                                                <th>Course</th>
-                                                <th>Semester</th>
-                                                <th>Grade</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {submissionResult.gradeViewDTOS.map(grade => (
-                                                <tr key={grade.id}>
-                                                    <td>{grade.studentId}</td>
-                                                    <td>{grade.courseName}</td>
-                                                    <td>{grade.semesterName}</td>
-                                                    <td>
-                                                        <span className={`badge ${grade.grade >= 10 ? 'bg-success' : 'bg-danger'}`}>
-                                                            {grade.grade}/20
-                                                        </span>
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
+                    {/* Summary Section - Right Column */}
+                    <div className="col-lg-4">
+                        <div className="sticky-top" style={{ top: '2rem' }}>
+                            {/* Quick Stats Card */}
+                            <div className="card border-0 shadow-sm mb-4">
+                                <div className="card-body p-4">
+                                    <h5 className="card-title mb-4">
+                                        <i className="fas fa-chart-pie me-2 text-primary"></i>
+                                        Grade Summary
+                                    </h5>
+                                    <div className="row g-4">
+                                        <div className="col-6">
+                                            <div className="text-center p-3 bg-light rounded">
+                                                <div className="h3 mb-1 text-success">{students.length}</div>
+                                                <div className="small text-muted">Total Students</div>
+                                            </div>
+                                        </div>
+                                        <div className="col-6">
+                                            <div className="text-center p-3 bg-light rounded">
+                                                <div className="h3 mb-1 text-primary">
+                                                    {students.filter(s => s.grade >= 10).length}
+                                                </div>
+                                                <div className="small text-muted">Passing</div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
-                            </>
-                        )}
-                        
-                        {submissionResult?.notFoundStudentIds?.length > 0 && (
-                            <div className="alert alert-danger mb-0">
-                                <h6 className="fw-bold">
-                                    <i className="fas fa-exclamation-triangle me-2"></i>
-                                    Not Found Student IDs:
-                                </h6>
-                                <p className="mb-0">
-                                    The following student IDs were not found in the system: <br/>
-                                    {submissionResult.notFoundStudentIds.join(', ')}
-                                </p>
                             </div>
-                        )}
 
-                        <div className="mt-4 d-flex justify-content-between">
-                            <button
-                                type="button"
-                                className="btn btn-secondary"
-                                onClick={() => setSubmissionResult({
-                                    status: '',
-                                    gradeViewDTOS: [],
-                                    notFoundStudentIds: []
-                                })}
-                            >
-                                <i className="fas fa-redo me-2"></i>
-                                Submit More Grades
-                            </button>
-                            <button
-                                type="button"
-                                className="btn btn-primary"
-                                onClick={() => navigate('/courses')}
-                            >
-                                <i className="fas fa-arrow-right me-2"></i>
-                                Go to Courses
-                            </button>
+                            {/* Students List Card */}
+                            <div className="card border-0 shadow-sm">
+                                <div className="card-header bg-primary text-white py-3">
+                                    <h5 className="mb-0">
+                                        <i className="fas fa-users me-2"></i>
+                                        Recent Entries
+                                    </h5>
+                                </div>
+                                <div className="card-body p-0">
+                                    <div className="list-group list-group-flush">
+                                        {students.slice(-5).map((student, index) => (
+                                            <div key={index} className="list-group-item py-3">
+                                                <div className="d-flex justify-content-between align-items-center">
+                                                    <div>
+                                                        <h6 className="mb-1">Student ID: {student.stId}</h6>
+                                                        <small className="text-muted">Grade: {student.grade}/20</small>
+                                                    </div>
+                                                    <span className={`badge ${student.grade >= 10 ? 'bg-success' : 'bg-danger'}`}>
+                                                        {student.grade >= 10 ? 'Pass' : 'Fail'}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
-            )}
+
+                {/* Submission Result Modal */}
+                {submissionResult.status && (
+                    <div
+                        className="modal fade show"
+                        style={{
+                            display: 'block',
+                            zIndex: 1050,
+                            pointerEvents: 'auto'
+                        }}
+                        tabIndex="-1"
+                    >
+                        <div className="modal-dialog modal-dialog-centered modal-lg">
+                            <div
+                                className="modal-content border-0 shadow"
+                                style={{ pointerEvents: 'auto' }}
+                            >
+                                <div className={`modal-header border-0 ${
+                                    submissionResult?.status === 'success' ? 'bg-success' : 
+                                    submissionResult?.status === 'partial success' ? 'bg-warning' : 
+                                    'bg-danger'} text-white`}>
+                                    <h5 className="modal-title fw-bold">
+                                        <i className={`fas ${
+                                            submissionResult?.status === 'success' ? 'fa-check-circle' : 
+                                            submissionResult?.status === 'partial success' ? 'fa-exclamation-triangle' : 
+                                            'fa-times-circle'
+                                        } me-2`}></i>
+                                        Submission Result: {submissionResult?.status?.toUpperCase()}
+                                    </h5>
+                                    <button 
+                                        type="button" 
+                                        className="btn-close btn-close-white" 
+                                        onClick={handleCloseModal}
+                                        aria-label="Close"
+                                    ></button>
+                                </div>
+                                <div className="modal-body p-4">
+                                    {submissionResult?.gradeViewDTOS?.length > 0 && (
+                                        <>
+                                            <h6 className="fw-bold text-success mb-3">
+                                                <i className="fas fa-check me-2"></i>
+                                                Successfully Added Grades:
+                                            </h6>
+                                            <div className="table-responsive mb-4">
+                                                <table className="table table-hover">
+                                                    <thead className="table-light">
+                                                        <tr>
+                                                            <th>Student ID</th>
+                                                            <th>Course</th>
+                                                            <th>Semester</th>
+                                                            <th>Grade</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {submissionResult.gradeViewDTOS.map(grade => (
+                                                            <tr key={grade.id}>
+                                                                <td>{grade.studentId}</td>
+                                                                <td>{grade.courseName}</td>
+                                                                <td>{grade.semesterName}</td>
+                                                                <td>
+                                                                    <span className={`badge ${grade.grade >= 10 ? 'bg-success' : 'bg-danger'}`}>
+                                                                        {grade.grade}/20
+                                                                    </span>
+                                                                </td>
+                                                            </tr>
+                                                        ))}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </>
+                                    )}
+                                    
+                                    {submissionResult?.notFoundStudentIds?.length > 0 && (
+                                        <div className="alert alert-danger mb-0">
+                                            <h6 className="fw-bold">
+                                                <i className="fas fa-exclamation-triangle me-2"></i>
+                                                Not Found Student IDs:
+                                            </h6>
+                                            <p className="mb-0">
+                                                The following student IDs were not found in the system: <br/>
+                                                {submissionResult.notFoundStudentIds.join(', ')}
+                                            </p>
+                                        </div>
+                                    )}
+
+                                    <div className="mt-4 d-flex justify-content-between">
+                                        <button
+                                            type="button"
+                                            className="btn btn-secondary"
+                                            onClick={handleCloseModal}
+                                        >
+                                            <i className="fas fa-redo me-2"></i>
+                                            Submit More Grades
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="btn btn-primary"
+                                            onClick={handleGoToCourses}
+                                        >
+                                            <i className="fas fa-arrow-right me-2"></i>
+                                            Go to Courses
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div
+                            className="modal-backdrop fade show"
+                            style={{
+                                backgroundColor: 'rgba(0,0,0,0.5)',
+                                zIndex: 1040,
+                                pointerEvents: 'none'
+                            }}
+                        ></div>
+                    </div>
+                )}
+            </div>
         </div>
     );
 };
