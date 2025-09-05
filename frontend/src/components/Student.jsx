@@ -321,7 +321,49 @@ const Student = () => {
                         </div>
                     </div>
 
-                    
+                    {student.gradesMap && Object.keys(student.gradesMap).length > 0 && (
+    <div className="row mb-4">
+        <div className="col-12">
+            <div className="card shadow border-0">
+                <div className="card-header bg-info text-white">
+                    <h5 className="mb-0">
+                        <i className="fas fa-list-ol me-2"></i>
+                        Grades
+                    </h5>
+                </div>
+                <div className="card-body p-0">
+                    <div className="table-responsive">
+                        <table className="table table-hover mb-0">
+                            <thead className="table-light">
+                                <tr>
+                                    <th>Course</th>
+                                    <th>Semester</th>
+                                    <th>Grade</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {Object.entries(student.gradesMap).map(([course, semestersObj]) =>
+                                    Object.entries(semestersObj).map(([semester, grade]) => (
+                                        <tr key={course + semester}>
+                                            <td>{course}</td>
+                                            <td>{semester}</td>
+                                            <td>
+                                                <span className={`badge ${grade >= 10 ? 'bg-success' : 'bg-danger'}`}>
+                                                    {grade}/20
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+)}
+
                 </div>
             </div>
         </div>
