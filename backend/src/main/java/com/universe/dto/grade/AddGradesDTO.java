@@ -5,7 +5,7 @@ import lombok.Data;
 import java.util.Map;
 
 @Data
-public class GradeDTO {
+public class AddGradesDTO {
     private long courseId;
     private long semesterId;
     private Map<String, Double> grades;

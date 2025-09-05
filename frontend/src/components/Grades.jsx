@@ -25,6 +25,12 @@ const Grades = (props) => {
     const [courses, setCourses] = useState([]);
     const navigator = useNavigate();
 
+    const [submissionResult, setSubmissionResult] = useState({
+        status: '',
+        gradeViewDTOS: [],
+        notFoundStudentIds: []
+    });
+
     const fetchCourses = async () => {
         try {
             const response = await CourseDataService.retrieveAllCourses();
@@ -55,54 +61,48 @@ const Grades = (props) => {
 
 
     const handleSubmit = async (values) => {
-        console.log("values", values);
-
         try {
             let createdSemester = {
                 semesterName: values.semester,
             }
-            console.log("Created Semester", createdSemester)
-            let createdLog = {
-                logType: 'add Semester',
-                dateCreated: new Date(),
-            }
-            console.log("Created Log", createdLog)
-            // Wait for semester creation to complete
             const semesterResponse = await SemesterDataService.createSemester(createdSemester);
-            console.log("Semester Response", semesterResponse);
             const actualSemesterId = semesterResponse.data;
-            console.log("Actual Semester ID", actualSemesterId);
             setSemesterId(actualSemesterId);
 
-            await LogDataService.createLog(createdLog, "add Semester");
-            console.log("Log created");
+            await LogDataService.createLog({
+                logType: 'add Semester',
+                dateCreated: new Date(),
+            }, "add Semester");
 
-            // Convert student list to map: { "1010": 17.5, "1022": 18.0 }
+            // Convert student list to map
             let gradesMap = {};
             students.forEach(st => {
                 gradesMap[st.stId] = parseFloat(st.grade);
             });
-            console.log("Grades Map", gradesMap);
+
             let createdGrades = {
                 courseId: values.courseId,
-                semesterId: actualSemesterId, // Use the actual semester ID
+                semesterId: actualSemesterId,
                 grades: gradesMap
             }
-            console.log("Created Grades", createdGrades);
 
-            let createdLogGrades = {
+            const gradesResponse = await GradesDataService.createGrades(createdGrades);
+            setSubmissionResult(gradesResponse.data);
+
+            await LogDataService.createLog({
                 logType: 'add Grades',
                 dateCreated: new Date(),
-            }
-            console.log("Created Log Grades", createdLogGrades);
-            await GradesDataService.createGrades(createdGrades);
-            console.log("Grades created");
-            await LogDataService.createLog(createdLogGrades, "add Grades");
-            console.log("Log created");
-            navigate('/courses');
+            }, "add Grades");
 
+            // Don't navigate immediately to allow user to see the result
+            // navigate('/courses');
         } catch (error) {
             console.error("Error submitting grades:", error);
+            setSubmissionResult({
+                status: 'failure',
+                gradeViewDTOS: [],
+                notFoundStudentIds: []
+            });
         }
     }
 
@@ -341,6 +341,97 @@ const Grades = (props) => {
                     </div>
                 </div>
             </div>
+
+            {submissionResult && (
+                <div className="card border-info border-2 mb-4">
+                    <div className={`card-header ${
+                        submissionResult?.status === 'success' ? 'bg-success' : 
+                        submissionResult?.status === 'partial success' ? 'bg-warning' : 
+                        'bg-danger'
+                    } text-white py-3`}>
+                        <h5 className="mb-0 fw-bold">
+                            <i className={`fas ${
+                                submissionResult?.status === 'success' ? 'fa-check-circle' : 
+                                submissionResult?.status === 'partial success' ? 'fa-exclamation-triangle' : 
+                                'fa-times-circle'
+                            } me-2`}></i>
+                            Submission Result: {submissionResult?.status?.toUpperCase()}
+                        </h5>
+                    </div>
+                    <div className="card-body p-4">
+                        {submissionResult?.gradeViewDTOS?.length > 0 && (
+                            <>
+                                <h6 className="fw-bold text-success mb-3">
+                                    <i className="fas fa-check me-2"></i>
+                                    Successfully Added Grades:
+                                </h6>
+                                <div className="table-responsive mb-4">
+                                    <table className="table table-hover">
+                                        <thead className="table-light">
+                                            <tr>
+                                                <th>Student ID</th>
+                                                <th>Course</th>
+                                                <th>Semester</th>
+                                                <th>Grade</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {submissionResult.gradeViewDTOS.map(grade => (
+                                                <tr key={grade.id}>
+                                                    <td>{grade.studentId}</td>
+                                                    <td>{grade.courseName}</td>
+                                                    <td>{grade.semesterName}</td>
+                                                    <td>
+                                                        <span className={`badge ${grade.grade >= 10 ? 'bg-success' : 'bg-danger'}`}>
+                                                            {grade.grade}/20
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </>
+                        )}
+                        
+                        {submissionResult?.notFoundStudentIds?.length > 0 && (
+                            <div className="alert alert-danger mb-0">
+                                <h6 className="fw-bold">
+                                    <i className="fas fa-exclamation-triangle me-2"></i>
+                                    Not Found Student IDs:
+                                </h6>
+                                <p className="mb-0">
+                                    The following student IDs were not found in the system: <br/>
+                                    {submissionResult.notFoundStudentIds.join(', ')}
+                                </p>
+                            </div>
+                        )}
+
+                        <div className="mt-4 d-flex justify-content-between">
+                            <button
+                                type="button"
+                                className="btn btn-secondary"
+                                onClick={() => setSubmissionResult({
+                                    status: '',
+                                    gradeViewDTOS: [],
+                                    notFoundStudentIds: []
+                                })}
+                            >
+                                <i className="fas fa-redo me-2"></i>
+                                Submit More Grades
+                            </button>
+                            <button
+                                type="button"
+                                className="btn btn-primary"
+                                onClick={() => navigate('/courses')}
+                            >
+                                <i className="fas fa-arrow-right me-2"></i>
+                                Go to Courses
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };
