@@ -1,10 +1,30 @@
 # 🎓 UniVerse - Academic Application & Record Portal
 
-A comprehensive web-based university management system built to handle the complete student lifecycle — from initial application and admission to course enrollment, grade management, and academic record tracking.
+<!-- Badges -->
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Backend: Maven](https://img.shields.io/badge/backend-maven-orange.svg)](backend)
+[![Frontend: React](https://img.shields.io/badge/frontend-react-blue.svg)](frontend)
+
+A compact full-stack platform (Spring Boot backend + React frontend) for managing applicants, students, courses, grades and administrative workflows.
 
 ![UniVerse Logo](https://img.shields.io/badge/UniVerse-University%20Management-blue?style=for-the-badge&logo=graduation-cap)
 
 ## 🚀 Overview
+
+## 📚 Contents
+
+- [Overview](#-overview)
+- [Screenshots](#-screenshots)
+- [Key Features](#-key-features)
+- [Technology Stack](#-technology-stack)
+- [Project Structure](#-project-structure)
+- [Architecture diagram](#-architecture-diagram)
+- [Getting Started](#-getting-started)
+- [API Documentation](#-api-documentation)
+- [Developer Notes](#-developer-notes)
+- [Testing & Deployment](#-deployment)
+- [Contributing](#-contributing)
+- [License & Support](#-support)
 
 **UniVerse** is a full-stack platform developed as a graduation project to streamline and digitize key university operations. The system provides a centralized solution for managing student applications, academic records, course assignments, and core administrative tasks—ensuring transparency, accuracy, and operational efficiency within the academic workflow.
 ## 📸 Screenshots
@@ -31,10 +51,6 @@ A comprehensive web-based university management system built to handle the compl
 
 ![Course Selection Form](assets/Form%20CourseSelection.png)
 *Step 4: Academic program and course preference selection*
-
-### Applicant Management
-![Show All Applicants](assets/Show%20All%20Applicants.png)
-*Comprehensive view of all submitted applications with status tracking*
 
 ![Show Applicant Info](assets/Show%20Applicant%20Info.png)
 *Detailed applicant profile with complete application information*
@@ -191,7 +207,6 @@ UniVerse/
 │   │   │   ├── FormDataService.js      # Form API
 │   │   │   ├── ResponseDataService.js  # Response API
 │   │   │   ├── SemesterDataService.js  # Semester API
-│   │   │   ├── ToDoDataService.js      # Todo API
 │   │   │   └── LogDataService.js       # Logging API
 │   │   └── UniVerse-App.jsx   # Main app component
 │   └── package.json           # Dependencies and scripts
@@ -210,17 +225,23 @@ UniVerse/
 │   │   │   ├── Form.java             # Form entity
 │   │   │   ├── Log.java              # Log entity
 │   │   │   └── Wish.java             # Wish entity
-│   │   └── controller/        # REST controllers
-│   │       ├── ApplicantController.java
-│   │       ├── StudentController.java
-│   │       ├── AdminController.java
-│   │       ├── CourseController.java
-│   │       ├── GradeController.java
-│   │       ├── ResponseController.java
-│   │       ├── SemesterController.java
-│   │       ├── UserController.java
-│   │       ├── FormController.java
-│   │       └── LogController.java
+│   │   ├── controller/        # REST controllers
+│   │   │   ├── ApplicantController.java
+│   │   │   ├── StudentController.java
+│   │   │   ├── AdminController.java
+│   │   │   ├── CourseController.java
+│   │   │   ├── GradeController.java
+│   │   │   ├── ResponseController.java
+│   │   │   ├── SemesterController.java
+│   │   │   ├── UserController.java
+│   │   │   ├── FormController.java
+│   │   │   └── LogController.java
+│   │   ├── service/           # Business logic services (e.g. GradeService, StudentService)
+│   │   ├── repository/        # Spring Data JPA repositories
+│   │   ├── dto/               # Data Transfer Objects organized by domain (e.g. dto.grade, dto.student)
+│   │   ├── mapper/            # MapStruct mappers between entities and DTOs
+│   │   ├── converters/        # Custom converters (if any)
+│   │   └── exception/         # Custom exceptions and handlers
 │   ├── src/main/resources/
 │   │   └── application.properties    # App configuration
 │   └── pom.xml               # Maven dependencies
@@ -230,6 +251,11 @@ UniVerse/
 
 ---
 
+## Architecture diagram
+---
+![Architecture](assets/architecture.svg)
+
+For developer-focused implementation notes, see `DEVELOPMENT.md` (API contracts, modal/navigation patterns, nested grades rendering).
 ## 🚀 Getting Started
 
 ### Prerequisites
@@ -401,6 +427,85 @@ DELETE /logs/{id}            # Delete log
 
 ---
 
+## 🧭 Developer Notes
+
+This section contains implementation-focused guidance for maintainers and integrators. It documents the API contract for bulk grade submissions, common UI pitfalls (modals and navigation), and safe rendering patterns for nested grade data.
+
+### Recommended contract expectations for bulk grade submissions
+
+- Request shape (JSON):
+
+  ```json
+  {
+    "courseId": 12,
+    "semesterId": 3,
+    "grades": { "0001": 15.0, "0002": 18.0 }
+  }
+  ```
+
+- Validation rules (backend should enforce):
+  - `courseId`, `semesterId`, and non-empty `grades` map required
+  - Student ID format and numeric grade range (e.g. 0–20)
+
+- Response shape: use a `GradeSubmissionResultDTO` that includes:
+  - `status`: `success | partial | failure`
+  - `gradeViewDTOS`: array of created/updated grade view objects
+  - `notFoundStudentIds`: array of student IDs that were not found
+  - (optional) `validationErrors`: map of studentId → message for per-entry validation
+
+- Behavior recommendations:
+  - Decide idempotency semantics (POST usually creates; if retries are possible consider an idempotency key)
+  - Return partial success info instead of failing the entire request when reasonable
+  - Keep DTOs stable and add optional fields for forward compatibility
+
+### Modal & navigation pattern (why close modal before navigate)
+
+- What is a modal? A modal is a UI overlay (dialog) shown above the main page to present important information or collect input. It typically disables interaction with the underlying page.
+- Why navigation can fail from a modal:
+  - If a modal/backdrop intercepts events or is rendered outside the router context (via a portal), calling `navigate()` immediately may be ignored or the route update may not become visible.
+- Recommended pattern:
+  1. Close the modal (set visibility state to `false`).
+  2. Trigger navigation afterwards. Two ways:
+     - Close modal then call `navigate('/courses')`.
+     - Or set a flag `shouldNavigate = true`, and use an effect:
+
+```js
+useEffect(() => {
+  if (shouldNavigate) {
+    navigate('/courses');
+    setShouldNavigate(false);
+  }
+}, [shouldNavigate]);
+```
+
+This defers navigation to the next render/effect cycle so the modal close state is applied first and React Router can process the change.
+
+Documenting this helps future maintainers avoid subtle UI bugs; it is a pragmatic implementation note rather than an admission of poor quality.
+
+### Rendering nested `gradesMap` safely in React
+
+- Backend provides `gradesMap` as a nested object: `{ courseName: { semesterName: grade } }`.
+- Do not try to render the object directly (React will error: "Objects are not valid as a React child"). Instead iterate twice using `Object.entries()`:
+
+```jsx
+{student.gradesMap && Object.keys(student.gradesMap).length > 0 && (
+  Object.entries(student.gradesMap).map(([course, semestersObj]) =>
+    Object.entries(semestersObj).map(([semester, grade]) => (
+      <tr key={`${course}|${semester}`}>
+        <td>{course}</td>
+        <td>{semester}</td>
+        <td>{grade}</td>
+      </tr>
+    ))
+  )
+)}
+```
+
+- Add guards (`student.gradesMap && ...`) and verify `typeof semestersObj === 'object'` when shape may vary.
+
+These notes are written to reduce friction for future contributors and to document the API contract and patterns currently used by the frontend.
+
+
 ## 🔧 Configuration
 
 ### Frontend Configuration
@@ -485,16 +590,12 @@ This project is licensed under the MIT License.
 
 For support and questions:
 - **Email**: alimhdabdullah99@gmail.com
-- **Issues**: [GitHub Issues](https://github.com/AliAbdullah999/universe/issues)
 
 ---
 
 ## 🙏 Acknowledgments
 
-- Spring Boot community for excellent documentation
-- React.js team for the amazing framework
-- Bootstrap team for the responsive UI components
-- All open-source contributors who made this project possible
+This project was made possible thanks to the Spring Boot and React communities for their clear documentation and examples, which guided much of the system’s design. Special thanks to open-source contributors whose tools formed the foundation of UniVerse
 
 ---
 

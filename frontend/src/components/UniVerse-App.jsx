@@ -2,11 +2,9 @@ import { useState } from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import Footer from './Footer';
 import './todo.css';
-import ListTodos from './ListTodos';
 import Login from './Login';
 import Logout from './Logout';
 import Welcome from './Welcome';
-import Todo from './Todo';
 import Header from './Header';
 import SignUp from './SignUp';
 import NotFound from './NotFound';
@@ -43,9 +41,7 @@ const UniVerse = () => {
                     <Route path="/logout" element={<Logout setIsLoggedIn={setIsLoggedIn}/>}/>
                     <Route path="/welcome/:name" element={<Welcome/>}/>
                     {/* <Route path="/apply" element={<Apply email={email}/>}/> */}
-                    <Route path="/todos" element={<ListTodos/>}/>
                     <Route path="/response/:applicantEmail/:responseId/:applicantId" element={<Response/>}/>
-                    <Route path="/todos/:id" element={<Todo/>}/>
                     {/* <Route path="/formik" element={<Sformik/>}/> */}
                     <Route path="/forms" element={<Forms/>}/>
                     <Route path="/course" element={<Course/>}/>

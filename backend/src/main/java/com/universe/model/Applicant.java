@@ -32,7 +32,7 @@ public class Applicant {
 
     private Date dateApplied;
 
-    @OneToOne
+    @OneToOne(mappedBy = "applicant", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     private Response response;
     //Personal Info
