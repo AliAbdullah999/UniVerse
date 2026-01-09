@@ -4,14 +4,7 @@ import com.universe.model.Response;
 import com.universe.model.Wish;
 import lombok.Data;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.Size;
-import javax.validation.constraints.Past;
-import javax.validation.constraints.Future;
-import javax.validation.constraints.Pattern;
-
-import java.util.ArrayList;
-import java.util.Collections;
+import javax.validation.constraints.*;
 import java.util.Date;
 import java.util.List;
 
@@ -86,17 +79,4 @@ public class UpdateApplicantDTO {
     private List<Wish> wishList;
 
     private List<@NotBlank(message = "Wish list entry cannot be blank") String> wishListStr;
-
-    public List<String> processWishList(List<Wish> wishList) {
-        if (wishList == null) return Collections.emptyList();
-        StringBuilder stringBuilder;
-        List<String> wishes = new ArrayList<>();
-        for (Wish wish : wishList) {
-            stringBuilder = new StringBuilder();
-            stringBuilder.append(wish.getFaculty()).append(": ");
-            stringBuilder.append(wish.getDepartment());
-            wishes.add(stringBuilder.toString());
-        }
-        return wishes;
-    }
 }

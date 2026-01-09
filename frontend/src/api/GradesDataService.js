@@ -2,34 +2,30 @@ import axios from "axios"
 
 class GradesDataService {
 
+    constructor() {
+        this.baseUrl = 'http://localhost:8080/grades';
+    }
+
     retrieveAllGrades() {
-        return axios.get(`http://localhost:8080/grades`);
-        /* return useFetch('http://localhost:8080/grades'); */
+        return axios.get(`${this.baseUrl}`);
     }
 
     retrieveGrades(id) {
-        return axios.get(`http://localhost:8080/grades/${id}`);
+        return axios.get(`${this.baseUrl}/${id}`);
     }
 
     deleteGrades(id) {
-        return axios.delete(`http://localhost:8080/grades/${id}`);
+        return axios.delete(`${this.baseUrl}/${id}`);   
     }
 
     updateGrades(id, grade) {
-        return fetch(`http://localhost:8080/grades/${id}`, {
-            method: 'PUT',
-            headers: { "Content-type": "application/json" },
-            body: JSON.stringify(grade)
-        })
+        return axios.put(`${this.baseUrl}/${id}`, grade);
     }
 
     createGrades(grade) {
-        return fetch('http://localhost:8080/grades', {
-            method: 'POST',
-            headers: { "Content-type": "application/json" },
-            body: JSON.stringify(grade)
-        })
+        return axios.post(`${this.baseUrl}`, grade);
     }
+
 }
 
 export default new GradesDataService()

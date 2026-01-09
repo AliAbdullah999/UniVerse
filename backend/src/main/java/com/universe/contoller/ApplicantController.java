@@ -7,7 +7,6 @@ import com.universe.mapper.ApplicantMapper;
 import com.universe.model.Applicant;
 import com.universe.service.applicant.ApplicantService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -39,7 +38,6 @@ public class ApplicantController {
     }
 
     @DeleteMapping(path = "/applicants/{id}")
-    @ResponseStatus(HttpStatus.OK)
     public ResponseEntity<Void> deleteApplicant(@PathVariable("id") Long id) {
         boolean deleted = applicantService.deleteApplicant(id);
         return deleted ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();

@@ -1,50 +1,38 @@
 package com.universe.contoller;
 
 import com.universe.dto.student.AddStudentDTO;
-import com.universe.model.Applicant;
 import com.universe.model.Student;
-import com.universe.repository.ApplicantRepository;
-import com.universe.repository.StudentRepository;
+import com.universe.service.student.StudentService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletRequest;
-import java.util.Optional;
+import java.util.List;
 
 @RestController
 @CrossOrigin(origins="http://localhost:4200") // Tell spring boot to get request from 4200
 public class StudentController {
 
     @Autowired
-    private StudentRepository studentRepository;
-
-    @Autowired
-    private ApplicantRepository applicantRepository;
+    private StudentService studentService;
 
     @PostMapping(path="/students")
-    public ResponseEntity<Void> addStudent(@RequestBody AddStudentDTO input) {
-
-        Applicant applicant = applicantRepository.findById(input.getApplicantId()).orElseThrow();
-        //todo: Check if applicant is already a student
-        // add applicantId to student when creating it
-        // check  if StudentRepository.findByApplicantId returns something
-        // if yes throw studentExistException
-        Student student = new Student(applicant, input.getStId());
-        studentRepository.save(student);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<Student> addStudent(@RequestBody AddStudentDTO dto) {
+        return studentService.addStudent(dto)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.badRequest().build());
     }
 
     @DeleteMapping(path = "/students/{id}")
-    @ResponseStatus(HttpStatus.OK)
-    public void deleteStudent(@PathVariable("id") String id) {
-        studentRepository.deleteById(id);
+    public ResponseEntity<Void> deleteStudent(@PathVariable("id") String id) {
+        boolean deleted = studentService.deleteStudent(id);
+        return deleted ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
     }
 
     @GetMapping(path="/students")
-    public Iterable<Student> getStudents() {
-        return studentRepository.findAll();
+    public List<Student> getStudents() {
+        return studentService.getStudents();
     }
 
     @GetMapping(path="/students/{id}")
@@ -62,8 +50,9 @@ public class StudentController {
 
         System.out.println("PathVariable id: " + id);
         System.out.println("----------------------------------");
-        Optional<Student> student = studentRepository.findById(id);
-        return student.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+        return studentService.getStudent(id)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
 }

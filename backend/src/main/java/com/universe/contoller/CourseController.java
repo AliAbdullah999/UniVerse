@@ -1,9 +1,9 @@
 package com.universe.contoller;
 
+import com.universe.dto.course.CourseDTO;
 import com.universe.model.Course;
-import com.universe.repository.CourseRepository;
+import com.universe.service.course.CourseServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,44 +14,36 @@ import java.util.Optional;
 public class CourseController {
 
     @Autowired
-    private CourseRepository courseRepository;
+    private CourseServiceImpl courseService;
 
     @PostMapping(path="/courses")
-    public ResponseEntity<Void> addCourse(@RequestBody Course course) {
-        Course retrievedCourse = courseRepository.findByCourseName(course.getCourseName());
-        if (retrievedCourse == null) {
-            courseRepository.save(course);
-        }
-        else {
-            retrievedCourse.setDescription(course.getDescription());
-            retrievedCourse.setUnits(course.getUnits());
-            courseRepository.save(retrievedCourse);
-        }
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<Course> addCourse(@RequestBody CourseDTO courseDto) {
+        return courseService.addCourse(courseDto)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.badRequest().build());
     }
 
     @PutMapping(path="/courses/{id}")
-    public ResponseEntity<Void> updateCourse(@RequestBody Course course, @PathVariable("id") Long id) {
-        Optional<Course> retrieved = courseRepository.findById(id);
-        if (retrieved.isPresent())
-            courseRepository.save(course);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<Course> updateCourse(@RequestBody CourseDTO dto, @PathVariable("id") Long id) {
+        return courseService.updateCourse(dto, id)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @DeleteMapping(path = "/courses/{id}")
-    @ResponseStatus(HttpStatus.OK)
-    public void deleteCourse(@PathVariable("id") Long id) {
-        courseRepository.deleteById(id);
+    public ResponseEntity<Void> deleteCourse(@PathVariable("id") Long id) {
+        boolean deleted = courseService.deleteCourse(id);
+        return deleted ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
     }
 
     @GetMapping(path="/courses")
     public Iterable<Course> getCourses() {
-        return courseRepository.findAll();
+        return courseService.getCourses();
     }
 
     @GetMapping(path="/courses/{id}")
     public Optional<Course> getCourse(@PathVariable("id") Long id) {
-        return courseRepository.findById(id);
+        return courseService.findById(id);
     }
 
 }

@@ -139,6 +139,7 @@ const Courses = () => {
                                                         <div className="btn-group btn-group-sm">
                                                             <button 
                                                                 className="btn btn-outline-primary" 
+                                                                onClick={() => navigator(`/courses/${course.id}`)}
                                                                 title="Edit Course"
                                                             >
                                                                 <i className="fas fa-edit"></i>

@@ -1,6 +1,9 @@
 package com.universe.contoller;
 
-import com.universe.dto.grade.GradeDto;
+import com.universe.dto.grade.AddGradeDTO;
+import com.universe.dto.grade.GradeSubmissionResultDTO;
+import com.universe.dto.grade.GradeViewDTO;
+import com.universe.dto.grade.AddGradesDTO;
 import com.universe.model.Course;
 import com.universe.model.Grade;
 import com.universe.model.Semester;
@@ -15,13 +18,16 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import javax.persistence.EntityNotFoundException;
 import javax.servlet.http.HttpServletRequest;
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @RestController
-@CrossOrigin(origins = "http://localhost:4200") // Tell spring boot to get request from 4200
-@Slf4j                       // Lombok – adds a static `log`
+@CrossOrigin(origins = "http://localhost:4200")
+@Slf4j                       // Lombok adds a static `log`
 public class GradeController {
 
     @Autowired
@@ -36,44 +42,81 @@ public class GradeController {
     @Autowired
     private SemesterRepository semesterRepository;
 
+
     @PostMapping(path = "/grades")
-    public ResponseEntity<String> addGrades(@RequestBody GradeDto gradeDto,  HttpServletRequest request) {
-        System.out.println("🎯 Received grades DTO: " + gradeDto);
-        log.info("▶︎ POST /grades called");
-        log.info("Headers  : {}", Collections.list(request.getHeaderNames())
-                .stream()
-                .collect(Collectors.toMap(h -> h,
-                        request::getHeader)));
-        log.info("Body DTO : {}", gradeDto);        // relies on GradeDto.toString()
-        Course course = courseRepository.findById(gradeDto.getCourseId()).orElseThrow();
-        Semester semester = semesterRepository.findById(gradeDto.getSemesterId()).orElseThrow();
+    public ResponseEntity<GradeSubmissionResultDTO> addGrades(@RequestBody AddGradesDTO addGradesDto, HttpServletRequest request) {
+        // Get Course that this grades related to
+        Course course = courseRepository.findById(addGradesDto.getCourseId())
+                .orElseThrow(() -> new EntityNotFoundException("Course not found"));
+
+        // Get Semester that this grades related to
+        Semester semester = semesterRepository.findById(addGradesDto.getSemesterId())
+                .orElseThrow(() -> new EntityNotFoundException("Semester not found"));
+
+        // grades to save in DB
         List<Grade> grades = new ArrayList<>();
+
+        // list for students don't have IDs in System
         List<String> notFoundStudentIds = new ArrayList<>();
-        for (Map.Entry<String, Double> entry : gradeDto.getGrades().entrySet()) {
-            Optional<Student> studentOptional = studentRepository.findById(entry.getKey());
-            if (studentOptional.isPresent()) {
-                Grade grade = new Grade(studentOptional.get(), course, semester, entry.getValue());
-                grades.add(grade);
-            } else {
-                notFoundStudentIds.add(entry.getKey());
-            }
+
+        // Iterating grades map <ST_ID,grade> sent from frontend
+        for (Map.Entry<String, Double> entry : addGradesDto.getGrades().entrySet()) {
+            studentRepository.findById(entry.getKey())
+                    .ifPresentOrElse(s -> {
+                        grades.add(new Grade(s,course,semester,entry.getValue()));
+                    }, () -> notFoundStudentIds.add(entry.getKey()));
         }
 
         gradeRepository.saveAll(grades);
-        if (notFoundStudentIds.isEmpty()) {
-            return ResponseEntity.ok("all grades added");
-        } else {
-            return ResponseEntity.ok("Following studentIds were not found:"
-                    + notFoundStudentIds.stream().collect(Collectors.joining(",")));
-        }
+
+        // grades that added successfully, and we want to send back in Response Entity
+        List<GradeViewDTO> gradeViewDTOS = grades.stream()
+                .map(g -> new GradeViewDTO(
+                        g.getId(),
+                        g.getStudent().getStID(),
+                        g.getCourse().getCourseName(),
+                        g.getSemester().getSemesterName(),
+                        g.getGrade()
+                ))
+                .toList();
+
+        String status = notFoundStudentIds.isEmpty()
+                ? "success"
+                : gradeViewDTOS.isEmpty() ? "failure" : "partial success";
+
+        return ResponseEntity.ok(new GradeSubmissionResultDTO(status, gradeViewDTOS, notFoundStudentIds));
     }
 
     @PutMapping(path = "/grades/{id}")
-    public ResponseEntity<Void> updateGrade(@RequestBody Grade grade, @PathVariable("id") Long id) {
-        Optional<Grade> retrieved = gradeRepository.findById(id);
-        if (retrieved.isPresent())
-            gradeRepository.save(grade);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<GradeViewDTO> updateGrade(@RequestBody AddGradeDTO dto, @PathVariable("id") Long id) {
+        Optional<Grade> optionalGrade = gradeRepository.findById(id);
+        if (optionalGrade.isEmpty())
+            return ResponseEntity.noContent().build();
+        Grade gradeToUpdate = optionalGrade.get();
+        // update values
+        // Get Course that this grades related to
+        Course course = courseRepository.findById(dto.getCourseId())
+                .orElseThrow(() -> new EntityNotFoundException("Course not found"));
+
+        // Get Semester that this grades related to
+        Semester semester = semesterRepository.findById(dto.getSemesterId())
+                .orElseThrow(() -> new EntityNotFoundException("Semester not found"));
+
+        // Get Student that this grades related to
+        Student student = studentRepository.findById(dto.getGradeEntry().stId())
+                .orElseThrow(() -> new EntityNotFoundException("Student not found"));
+
+        gradeToUpdate.setGrade(dto.getGradeEntry().grade());
+        gradeToUpdate.setStudent(student);
+        gradeToUpdate.setCourse(course);
+        gradeToUpdate.setSemester(semester);
+
+        gradeRepository.save(gradeToUpdate);
+
+        // map and return added grade object to A GradeViewDTO
+        GradeViewDTO gradeViewDTO = new GradeViewDTO(gradeToUpdate);
+
+        return ResponseEntity.ok(gradeViewDTO);
     }
 
     @DeleteMapping(path = "/grades/{id}")

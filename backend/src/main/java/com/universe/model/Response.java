@@ -21,6 +21,7 @@ public class Response {
     private Long id;
 
     @OneToOne
+    @JoinColumn(name = "applicant_id", referencedColumnName = "id")
     private Applicant applicant;
     private boolean accepted;
     private String responseText;
